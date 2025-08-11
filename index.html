@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Where We Met — An Alternate Universe</title>
+  <style>
+    :root{
+      --bg1:#07102a; --bg2:#0b1938; --accent:#ffd6ea; --glow:#8bd3ff;
+      --card:#0f2138; --muted:rgba(255,255,255,0.6);
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;color:#fff}
+    body{
+      background: radial-gradient(1200px 600px at 10% 20%, #0b254a 0%, transparent 20%),
+                  radial-gradient(800px 400px at 90% 80%, #27123a 0%, transparent 15%),
+                  linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 100%);
+      overflow:hidden;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* starfield canvas fills the screen */
+    #starfield{position:fixed;inset:0;z-index:0}
+
+    /* soft glowy nebula */
+    .nebula{position:fixed;inset:0;opacity:0.25;mix-blend-mode:screen;filter:blur(28px);z-index:0}
+
+    /* main stage */
+    .stage{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;z-index:2;padding:32px}
+
+    .card{
+      width:min(980px,96vw);
+      border-radius:18px;padding:28px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow:0 8px 30px rgba(2,6,23,0.6);backdrop-filter:blur(6px);
+      border:1px solid rgba(255,255,255,0.03);
+      display:grid;grid-template-columns: 1fr 360px;gap:20px;align-items:center;
+    }
+
+    .left{padding:10px}
+    h1{font-size:clamp(22px,4.2vw,38px);margin:0 0 8px 0;letter-spacing:0.6px}
+    p.lead{color:var(--muted);margin:0 0 18px 0;font-size:15px}
+
+    /* dreamy scene */
+    .scene{height:360px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.02)}
+
+    /* little floating island */
+    .island{position:absolute;left:8%;bottom:12%;width:260px;height:160px;transform-origin:center;animation:float 6s ease-in-out infinite}
+    .island .land{position:absolute;inset:auto 0 0 0;height:70px;background:linear-gradient(180deg,#28506f,#143240);border-radius:40px 40px 16px 16px}
+    .island .rock{position:absolute;bottom:70px;left:30px;width:40px;height:40px;background:linear-gradient(180deg,#613f6f,#2c1b33);border-radius:10px}
+    .island .tree{position:absolute;bottom:90px;left:160px;width:18px;height:56px;background:#6a3b2f;border-radius:8px}
+    .island .foliage{position:absolute;bottom:126px;left:150px;width:80px;height:50px;background:radial-gradient(circle at 30% 30%, #ff7ad9 0%, #ff9de3 40%, #ffd6ea 100%);border-radius:60px}
+
+    @keyframes float{0%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}100%{transform:translateY(0) rotate(-1deg)}}
+
+    /* second island */
+    .island.small{right:8%;left:auto;bottom:20%;width:200px;height:120px;animation-duration:7s}
+    .island.small .foliage{background:radial-gradient(circle at 30% 30%, #8bd3ff 0%, #bfe7ff 60%, #e8fbff 100%)}
+
+    /* soft characters silhouette */
+    .silhouettes{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);display:flex;gap:18px;align-items:flex-end}
+    .person{width:64px;height:110px;background:linear-gradient(180deg,#2b1e3b,#1a1324);border-radius:40px 40px 20px 20px;position:relative;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+    .person:after{content:'';position:absolute;top:-18px;left:6px;width:48px;height:48px;background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.04), transparent 40%);border-radius:50%}
+
+    /* right column */
+    .right{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+    .card small{color:var(--muted)}
+
+    .controls{display:flex;gap:8px;margin-top:8px}
+    .btn{padding:10px 12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);cursor:pointer;color:var(--muted);font-weight:600}
+    .btn:active{transform:translateY(1px)}
+
+    /* typed message area */
+    .diary{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));min-height:130px;overflow:auto}
+    .typed{font-family:ui-sans-serif,system-ui;-webkit-font-smoothing:antialiased}
+
+    /* little details */
+    .sparkle{position:absolute;width:8px;height:8px;border-radius:50%;box-shadow:0 0 12px 4px var(--glow);opacity:0.9}
+
+    footer{position:fixed;left:16px;bottom:16px;color:rgba(255,255,255,0.35);font-size:13px}
+
+    /* responsive */
+    @media (max-width:880px){
+      .card{grid-template-columns:1fr;}
+      .scene{height:260px}
+      .right{order:2}
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+  <div class="nebula">
+    <svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="none" style="opacity:0.9">
+      <defs>
+        <radialGradient id="n1"><stop offset="0%" stop-color="#ff7ad9" stop-opacity="0.12"/><stop offset="100%" stop-color="#8bd3ff" stop-opacity="0.02"/></radialGradient>
+      </defs>
+      <rect x="0" y="0" width="100%" height="100%" fill="url(#n1)"/>
+    </svg>
+  </div>
+
+  <main class="stage">
+    <section class="card" role="main" aria-labelledby="title">
+      <div class="left">
+        <h1 id="title">An alternate universe — where we met</h1>
+        <p class="lead">Close your eyes for a second. Imagine a sky that remembers our laughter, streets that curve to bring our hands together, and an old lighthouse that played our song on windy nights.</p>
+
+        <div class="scene" aria-hidden="false">
+          <div class="island" style="transform:translateY(0);">
+            <div class="foliage"></div>
+            <div class="tree"></div>
+            <div class="rock"></div>
+            <div class="land"></div>
+          </div>
+
+          <div class="island small">
+            <div class="foliage"></div>
+            <div class="tree" style="left:30px;height:44px;"></div>
+            <div class="land" style="height:56px;"></div>
+          </div>
+
+          <div class="silhouettes">
+            <div class="person" style="transform:translateY(0);"></div>
+            <div class="person" style="transform:translateY(-8px);width:72px;height:120px;border-radius:48px 48px 20px 20px"></div>
+          </div>
+
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="diary typed" id="typed">(click "Begin" to step into the story)</div>
+      </div>
+
+      <aside class="right">
+        <div>
+          <small>Choose a path</small>
+          <div class="controls">
+            <button class="btn" id="begin">Begin</button>
+            <button class="btn" id="reveal">Surprise line</button>
+            <button class="btn" id="reset">Reset</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <small>Ambient music</small>
+          <button class="btn" id="playMusic">Play</button>
+        </div>
+
+        <div style="margin-top:8px">
+          <small>Little notes</small>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <div class="btn" id="note1">Moonlight Promise</div>
+            <div class="btn" id="note2">Pocket-of-Stars</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>Alternate timeline • open-hearted code</footer>
+
+  <script>
+    // ---------- starfield -----------
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let W, H, stars=[];
+    function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;initStars()}
+    window.addEventListener('resize',resize);
+    function initStars(){stars=[];let N=Math.floor((W*H)/45000);for(let i=0;i<N;i++){stars.push({x:Math.random()*W,y:Math.random()*H,z:Math.random()*1.2+0.2,r:Math.random()*1.6+0.2})}}
+    function drawStars(){ctx.clearRect(0,0,W,H);for(const s of stars){ctx.beginPath();ctx.globalAlpha=0.9*(0.6+0.4*s.z);ctx.fillStyle='rgba(255,255,255,'+(0.6+0.4*s.z)+')';ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}}
+    function twinkle(){for(const s of stars){s.x += (Math.random()-0.5)*0.4; s.y += (Math.random()-0.5)*0.4; if(s.x<0) s.x=W; if(s.x>W) s.x=0; if(s.y<0) s.y=H; if(s.y>H) s.y=0} drawStars(); requestAnimationFrame(twinkle)}
+    resize(); requestAnimationFrame(twinkle);
+
+    // ---------- typed effect & story data ----------
+    const typedEl = document.getElementById('typed');
+    const beginBtn = document.getElementById('begin');
+    const revealBtn = document.getElementById('reveal');
+    const resetBtn = document.getElementById('reset');
+    const playBtn = document.getElementById('playMusic');
+
+    const story = [
+      "You stepped off a bus that smelled of rain and caramel. I was waiting — not because I planned to, but because the city had a way of nudging us closer.",
+      "We traded stories about small regrets, and pocketed the ones that glowed. The moon recorded our laughter; the alley kept our footprints for a little while.",
+      "Later, an old lighthouse hummed the tune of our shared nonsense. I kissed you where I was allowed to keep one perfect mistake forever.",
+      "In that universe, time was kinder. It looped gently to give me chances and quiet mornings where coffee with you tasted like possibility."
+    ];
+
+    function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+    async function typeText(lines){typedEl.innerHTML='';for(const line of lines){await typeLine(line); await sleep(700)} }
+    async function typeLine(text){const span=document.createElement('div');span.className='line';typedEl.appendChild(span);for(let i=0;i<text.length;i++){span.textContent+=text[i];await sleep(28 + Math.random()*18)}span.innerHTML = span.innerHTML + '<br/>'}
+
+    beginBtn.addEventListener('click', async ()=>{
+      beginBtn.disabled=true; beginBtn.textContent='Entering…'; await typeText(story);
+      beginBtn.textContent='Begin'; beginBtn.disabled=false;
+    });
+
+    const surprises = [
+      'You smiled like a secret only the ocean knew.',
+      'I learned to read the constellation between your eyes.',
+      'We kept a paper boat for rainy Tuesdays and named it after hope.'
+    ];
+
+    revealBtn.addEventListener('click', async ()=>{
+      const choice = surprises[Math.floor(Math.random()*surprises.length)];
+      const flash = document.createElement('div'); flash.textContent = '"' + choice + '"'; flash.style.position='absolute'; flash.style.left='50%'; flash.style.top='14%'; flash.style.transform='translateX(-50%)'; flash.style.padding='10px 18px'; flash.style.borderRadius='999px'; flash.style.background='linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))'; flash.style.border='1px solid rgba(255,255,255,0.05)'; flash.style.backdropFilter='blur(6px)'; flash.style.zIndex=6; flash.style.fontWeight='600'; document.body.appendChild(flash);
+      setTimeout(()=>flash.remove(),3600);
+    });
+
+    resetBtn.addEventListener('click', ()=>{typedEl.innerHTML='(click "Begin" to step into the story)'});
+
+    // ---------- simple ambient audio (button required for autoplay policies) ----------
+    let audio;
+    function setupAudio(){audio = new Audio(); // no remote source by default
+      // create soft oscillator if AudioContext available
+      try{
+        const AudioCtx = window.AudioContext||window.webkitAudioContext; const ctx = new AudioCtx();
+        const o = ctx.createOscillator(); const g = ctx.createGain(); o.type='sine'; o.frequency.value = 220; g.gain.value = 0.0015; o.connect(g); g.connect(ctx.destination); o.start(); audio._ctx = ctx; audio._osc = o; audio._gain = g; audio.play = ()=>{ctx.resume(); g.gain.exponentialRampToValueAtTime(0.02, ctx.currentTime+1)}; audio.pause=()=>{g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+1)}
+      }catch(e){ /* no audio api */ }
+    }
+    setupAudio();
+    playBtn.addEventListener('click', ()=>{
+      if(audio && audio._osc){ if(playBtn.dataset.playing==='1'){audio.pause(); playBtn.dataset.playing='0'; playBtn.textContent='Play';} else {audio.play(); playBtn.dataset.playing='1'; playBtn.textContent='Pause';} }
+      else { alert('Audio not available in this browser — use a modern browser to hear ambient tones.'); }
+    });
+
+    // ---------- little note buttons trigger tiny scene changes -----
+    document.getElementById('note1').addEventListener('click', ()=>{
+      const n = document.createElement('div'); n.className='sparkle'; n.style.left=(10+Math.random()*80)+'%'; n.style.top=(10+Math.random()*60)+'%'; n.style.background='radial-gradient(circle,#ffd6ea,#ff7ad9)'; n.style.opacity='0'; n.style.transform='scale(0.2)'; document.body.appendChild(n);
+      n.animate([{opacity:0,transform:'scale(0.2)'},{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.6)'}],{duration:1400}).onfinish=()=>n.remove();
+    });
+    document.getElementById('note2').addEventListener('click', ()=>{
+      const n = document.createElement('div'); n.className='sparkle'; n.style.left=(20+Math.random()*60)+'%'; n.style.top=(20+Math.random()*40)+'%'; n.style.background='radial-gradient(circle,#8bd3ff,#bfe7ff)'; document.body.appendChild(n);
+      n.animate([{opacity:0,transform:'translateY(10px) scale(0.6)'},{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(-30px) scale(1.4)'}],{duration:1200}).onfinish=()=>n.remove();
+    });
+
+    // Accessibility: keyboard shortcuts
+    window.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter') beginBtn.click();
+      if(e.key==='r') revealBtn.click();
+      if(e.key==='0') resetBtn.click();
+    });
+
+    // ensure touch-friendly sizing on mobile
+    (function ensureTapTargets(){ if(window.innerWidth<720){document.querySelectorAll('.btn').forEach(b=>b.style.padding='12px 16px')} })();
+
+  </script>
+</body>
+</html>
